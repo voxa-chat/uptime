@@ -237,6 +237,7 @@ function renderFooter() {
       : null,
     `<a href="./api/status.json" target="_blank" rel="noopener noreferrer">${escapeHtml(i18n.t('footer.api'))} ${icon('arrowUpRight', 11)}</a>`,
     `<a href="./api/" target="_blank" rel="noopener noreferrer">${escapeHtml(i18n.t('footer.apiDoc'))} ${icon('arrowUpRight', 11)}</a>`,
+    `<a href="https://anubis.techaro.lol/" target="_blank" rel="noopener noreferrer">Anubis ${icon('arrowUpRight', 11)}</a>`,
     `<span>${escapeHtml(i18n.t('footer.powered'))}</span>`,
     data.demo ? `<span class="footer-demo">${escapeHtml(i18n.t('footer.demo'))}</span>` : null,
   ].filter(Boolean);
