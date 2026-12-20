@@ -38,8 +38,6 @@ status-website:
   showCalendar: true
   # Intervalle affiché dans l'interface (doit correspondre au cron du workflow).
   checkIntervalMinutes: 5
-  # Liens affichés dans le menu « Recevoir les alertes ».
-  # repoUrl est construit automatiquement à partir de owner/repo.
 
 # Comportement des tickets GitHub.
 labels:
@@ -49,3 +47,4 @@ labels:
 # true = conserver les incidents résolus en moins de 15 minutes.
 # false = supprimer ces tickets courts, comme Upptime.
 skipDeleteIssues: true
+
