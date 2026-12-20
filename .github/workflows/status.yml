@@ -1,0 +1,105 @@
+name: Status page
+
+on:
+  schedule:
+    # GitHub Actions vérifie les services toutes les 5 minutes.
+    - cron: '*/5 * * * *'
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: status-page
+  cancel-in-progress: false
+
+jobs:
+  update:
+    name: Check services and build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Si le secret APP_CONFIG existe, il remplace app.json (les IP restent hors du dépôt).
+      - name: Write app.json from secret (optional)
+        shell: bash
+        env:
+          APP_CONFIG: ${{ secrets.APP_CONFIG }}
+        run: |
+          if [ -n "$APP_CONFIG" ]; then
+            printf '%s' "$APP_CONFIG" > app.json
+            echo "app.json écrit depuis le secret APP_CONFIG."
+          else
+            echo "Pas de secret APP_CONFIG : app.json du dépôt est utilisé."
+          fi
+
+      - name: Check services and sync GitHub issues
+        run: node scripts/monitor.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          APP_CONFIG: ${{ secrets.APP_CONFIG }}
+
+      - name: Commit status data
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data history
+          if git diff --cached --quiet; then
+            echo "No status changes to commit."
+            exit 0
+          fi
+          git commit -m "chore(status): refresh checks and incidents [skip ci]"
+          for attempt in 1 2 3; do
+            if git pull --rebase --autostash origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}"; then
+              exit 0
+            fi
+            git rebase --abort 2>/dev/null || true
+            sleep 5
+          done
+          echo "Could not push status data after 3 attempts." >&2
+          exit 1
+
+      - name: Build status page and JSON API
+        run: node scripts/build.mjs
+        env:
+          APP_CONFIG: ${{ secrets.APP_CONFIG }}
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v6
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: update
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

@@ -1,0 +1,131 @@
+<!doctype html>
+<!--
+  Voxa Status — page de statut générée automatiquement.
+  Fichier source : src/index.html
+  Les valeurs {{LANG}}, {{TITLE}}, {{DESCRIPTION}}, {{THEME}}, {{THEME_COLOR}},
+  {{NAME}} et {{ACCENT}} sont remplacées au build par scripts/build.mjs.
+  Ne modifiez pas dist/index.html : il est écrasé à chaque build.
+-->
+<html lang="{{LANG}}" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+
+    <!-- Titre et description de la page (onglet + partage) -->
+    <title>{{TITLE}}</title>
+    <meta name="description" content="{{DESCRIPTION}}" />
+    <meta name="theme-color" content="{{THEME_COLOR}}" id="theme-color-meta" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="{{TITLE}}" />
+    <meta property="og:description" content="{{DESCRIPTION}}" />
+    <meta name="twitter:card" content="summary" />
+
+    <!-- Icône du site et lien vers l'API JSON -->
+    <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" type="application/json" title="API JSON" href="./api/status.json" />
+
+    <!-- Police Inter (chargée depuis Google Fonts) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap"
+    />
+
+    <!--
+      Thème clair/sombre.
+      Ordre de priorité : choix enregistré par le visiteur > thème forcé
+      (config.theme) > préférence du système.
+      Ce script s'exécute avant l'affichage pour éviter un flash de couleur.
+    -->
+    <script>
+      (function () {
+        var forced = '{{THEME}}';
+        var saved = null;
+        try {
+          saved = localStorage.getItem('voxa-theme');
+        } catch (error) {}
+        var prefersDark =
+          window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var theme =
+          saved === 'light' || saved === 'dark'
+            ? saved
+            : forced === 'light' || forced === 'dark'
+              ? forced
+              : prefersDark
+                ? 'dark'
+                : 'light';
+        document.documentElement.setAttribute('data-theme', theme);
+      })();
+    </script>
+
+    <!-- Feuille de style principale (couleur d'accent injectée par le build) -->
+    <link rel="stylesheet" href="./assets/css/styles.css" />
+  </head>
+  <body>
+    <!-- Application : en-tête, contenu, pied de page -->
+    <div id="app" class="app">
+      <!-- En-tête : logo, nom, bouton « Visiter », thème, lien GitHub (rempli par app.js) -->
+      <header id="header" class="site-header"></header>
+
+      <!-- Contenu principal : accueil, historique ou détail d'incident (rempli par app.js) -->
+      <main id="main" class="container main" tabindex="-1">
+        <!--
+          Squelette affiché pendant le chargement des données (data/status.json).
+          Il est remplacé dès que les données arrivent.
+        -->
+        <div class="boot" aria-hidden="true">
+          <div class="boot-banner skeleton"></div>
+          <div class="boot-row">
+            <div class="boot-tab skeleton"></div>
+            <div class="boot-range skeleton"></div>
+          </div>
+          <div class="boot-label skeleton"></div>
+          <div class="boot-card">
+            <div class="boot-service">
+              <div class="boot-service-top">
+                <div class="boot-name skeleton"></div>
+                <div class="boot-pct skeleton"></div>
+              </div>
+              <div class="boot-bars skeleton"></div>
+            </div>
+            <div class="boot-service">
+              <div class="boot-service-top">
+                <div class="boot-name skeleton"></div>
+                <div class="boot-pct skeleton"></div>
+              </div>
+              <div class="boot-bars skeleton"></div>
+            </div>
+            <div class="boot-service">
+              <div class="boot-service-top">
+                <div class="boot-name skeleton"></div>
+                <div class="boot-pct skeleton"></div>
+              </div>
+              <div class="boot-bars skeleton"></div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- Pied de page : intervalle de contrôle, source, lien API (rempli par app.js) -->
+      <footer id="footer" class="site-footer"></footer>
+    </div>
+
+    <!-- Fenêtre modale : détail d'un service (réutilise <dialog> du navigateur) -->
+    <dialog id="modal" class="modal" aria-labelledby="modal-title"></dialog>
+
+    <!-- Infobulle des barres de disponibilité et du calendrier -->
+    <div id="tooltip" class="tooltip" role="tooltip" aria-hidden="true"></div>
+
+    <!-- Message si JavaScript est désactivé -->
+    <noscript>
+      <div class="noscript">
+        Activez JavaScript pour afficher l’état des services et l’historique des incidents.
+      </div>
+    </noscript>
+
+    <!-- Script principal de l'interface (lit data/status.json et affiche la page) -->
+    <script type="module" src="./assets/js/app.js"></script>
+  </body>
+</html>

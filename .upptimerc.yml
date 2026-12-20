@@ -1,0 +1,51 @@
+# ─────────────────────────────────────────────────────────────
+#  Voxa Status · configuration
+#  Fonctionne comme Upptime : GitHub Actions vérifie les services,
+#  GitHub Issues sert d'historique d'incidents, GitHub Pages héberge
+#  cette page. Aucun serveur, aucun secret obligatoire.
+# ─────────────────────────────────────────────────────────────
+
+# Sur GitHub, owner et repo sont détectés automatiquement.
+# Renseignez-les seulement pour un aperçu local ou une instance GitHub Enterprise.
+owner: your-github-username
+repo: voxa-status
+
+# Langue de l'interface : fr ou en
+language: fr
+user-agent: voxa-status
+
+# Délai maximal avant de considérer une réponse comme dégradée (ms).
+maxResponseTime: 5000
+# Délai maximal d'une requête avant de la considérer comme en échec (ms).
+timeout: 15000
+
+# Les serveurs surveillés sont déclarés dans app.json (name, ip, url,
+# comment). Chaque entrée ajoutée dans app.json est reprise automatiquement.
+# Vous pouvez aussi ajouter des sites ici, section "sites:", si besoin.
+
+# Apparence et liens de la page de statut.
+status-website:
+  name: Voxa
+  description: État des services Voxa en temps réel, vérifié automatiquement par GitHub Actions.
+  # auto, light ou dark
+  theme: auto
+  # Couleur d'accent (facultatif). Par défaut : vert #2f9e6f.
+  # accentColor: "#2f9e6f"
+  # Logo personnalisé (facultatif). URL ou chemin relatif, ex. ./assets/logo.svg
+  # logoUrl: ./assets/logo.svg
+  logoHeight: 28
+  # Afficher le calendrier des incidents dans l'historique.
+  showCalendar: true
+  # Intervalle affiché dans l'interface (doit correspondre au cron du workflow).
+  checkIntervalMinutes: 5
+  # Liens affichés dans le menu « Recevoir les alertes ».
+  # repoUrl est construit automatiquement à partir de owner/repo.
+
+# Comportement des tickets GitHub.
+labels:
+  incident: incident
+  maintenance: maintenance
+  outage: outage
+# true = conserver les incidents résolus en moins de 15 minutes.
+# false = supprimer ces tickets courts, comme Upptime.
+skipDeleteIssues: true

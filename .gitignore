@@ -1,0 +1,9 @@
+node_modules/
+dist/
+app.json
+.freebuff/
+.DS_Store
+Thumbs.db
+*.log
+.env
+.env.*
